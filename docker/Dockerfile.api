@@ -1,0 +1,63 @@
+# Build stage
+FROM node:20-alpine AS builder
+
+# Install pnpm
+RUN corepack enable && corepack prepare pnpm@9.14.2 --activate
+
+WORKDIR /app
+
+# Copy workspace config and package files
+COPY pnpm-workspace.yaml package.json pnpm-lock.yaml* ./
+COPY server/package.json ./server/
+COPY frontend/package.json ./frontend/
+COPY prisma ./prisma/
+
+# Install dependencies
+RUN pnpm install --frozen-lockfile
+
+# Generate Prisma client
+RUN pnpm --filter server exec prisma generate
+
+# Copy source code
+COPY server ./server
+
+# Build TypeScript
+RUN pnpm --filter server build
+
+# Production stage
+FROM node:20-alpine AS production
+
+# Install OpenSSL for Prisma
+RUN apk add --no-cache openssl
+
+# Install pnpm
+RUN corepack enable && corepack prepare pnpm@9.14.2 --activate
+
+WORKDIR /app
+
+# Copy workspace config and package files
+COPY pnpm-workspace.yaml package.json pnpm-lock.yaml* ./
+COPY server/package.json ./server/
+COPY frontend/package.json ./frontend/
+COPY prisma ./prisma/
+
+# Install production dependencies only
+RUN pnpm install --frozen-lockfile --prod
+
+# Copy Prisma client from builder (already generated)
+COPY --from=builder /app/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client ./node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client
+COPY --from=builder /app/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma ./node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma
+
+# Copy built files
+COPY --from=builder /app/server/dist ./server/dist
+COPY --from=builder /app/server/prompts ./server/prompts
+
+# Set environment
+ENV NODE_ENV=production
+ENV PORT=8080
+
+WORKDIR /app/server
+
+EXPOSE 8080
+
+CMD ["node", "dist/index.js"]

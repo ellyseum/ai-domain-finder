@@ -1,0 +1,49 @@
+# Frontend Dockerfile for Cloud Run deployment
+# Supports runtime API URL configuration via environment variable
+
+# Build stage
+FROM node:20-alpine AS builder
+
+# Install pnpm
+RUN corepack enable && corepack prepare pnpm@9.14.2 --activate
+
+WORKDIR /app
+
+# Copy workspace config and package files
+COPY pnpm-workspace.yaml package.json pnpm-lock.yaml* ./
+COPY server/package.json ./server/
+COPY frontend/package.json ./frontend/
+
+# Install dependencies
+RUN pnpm install --frozen-lockfile
+
+# Copy source code
+COPY frontend ./frontend
+
+# Build the application
+RUN pnpm --filter frontend build
+
+# Production stage with NGINX
+FROM nginx:alpine AS production
+
+# Install envsubst (part of gettext)
+RUN apk add --no-cache gettext
+
+# Copy nginx configuration template
+COPY deploy/gcp/nginx.cloudrun.conf /etc/nginx/templates/nginx.conf.template
+
+# Copy built assets
+COPY --from=builder /app/frontend/dist /usr/share/nginx/html
+
+# Create startup script that substitutes environment variables
+RUN echo '#!/bin/sh' > /docker-entrypoint.d/40-envsubst-on-nginx.sh && \
+    echo 'envsubst "\$API_URL" < /etc/nginx/templates/nginx.conf.template > /etc/nginx/nginx.conf' >> /docker-entrypoint.d/40-envsubst-on-nginx.sh && \
+    chmod +x /docker-entrypoint.d/40-envsubst-on-nginx.sh
+
+# Expose port 8080 (Cloud Run default)
+EXPOSE 8080
+
+# Default API URL (override with environment variable)
+ENV API_URL=http://localhost:8080
+
+CMD ["nginx", "-g", "daemon off;"]
