@@ -56,3 +56,20 @@ prisma/*.db-journal
 # Misc
 *.tgz
 .cache/
+
+# Downloaded binaries (install the Cloud SQL Auth Proxy from Google; never commit it)
+cloud-sql-proxy*
+cloud_sql_proxy*
+
+# Agentic-dev artifacts (never shipped)
+.claude/
+.cursor/
+.cursorrules
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+.github/copilot-instructions.md
+.context/
+.omega/
+plans/
+docs/superpowers/
