@@ -60,7 +60,7 @@ async function processDomainCheckJob(job: DomainCheckJobData): Promise<void> {
           name: suggestion.name,
           domain: suggestion.domain,
           domainAvailable: whoisResult.available,
-          whoisData: whoisResult.data ? JSON.parse(JSON.stringify(whoisResult.data)) : undefined,
+          whoisData: whoisResult.rawData ? { raw: whoisResult.rawData } : undefined,
           reasoning: suggestion.reasoning,
           score: suggestion.score,
         },

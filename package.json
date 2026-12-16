@@ -2,6 +2,7 @@
   "name": "ai-domain-finder",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "AI Domain Name Generator with domain availability checking",
   "packageManager": "pnpm@9.14.2",
   "scripts": {
@@ -14,6 +15,7 @@
     "build:server": "pnpm --filter server build",
     "build:frontend": "pnpm --filter frontend build",
     "test": "pnpm --filter server test",
+    "test:integration": "pnpm --filter server test:integration",
     "lint": "pnpm --filter server lint && pnpm --filter frontend lint",
     "db:generate": "pnpm exec prisma generate --schema=prisma/schema.prisma",
     "db:migrate": "pnpm exec prisma migrate dev --schema=prisma/schema.prisma",

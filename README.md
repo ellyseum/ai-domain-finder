@@ -1,15 +1,19 @@
 # AI Domain Finder
 
-AI-powered business name generator with domain availability checking.
+[![quality](https://github.com/ellyseum/ai-domain-finder/actions/workflows/quality.yml/badge.svg)](https://github.com/ellyseum/ai-domain-finder/actions/workflows/quality.yml)
+[![License: MIT](https://img.shields.io/github/license/ellyseum/ai-domain-finder)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D20-339933)](.nvmrc)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6)](server/tsconfig.json)
+
+A web app that asks Google Gemini for business name ideas, checks whether the matching domain names are available with the `whois` command, and lists the results per job. It is an Express API, a pg-boss worker and a Preact front end, backed by PostgreSQL and Redis, with Docker Compose files and scripts for Google Cloud Run.
 
 ## Features
 
-- 🤖 AI-powered business name generation using Google Gemini
-- 🔍 Instant domain availability checking via WHOIS
-- 🔐 Google SSO authentication
-- 📊 Job queue for background processing
-- 📁 Export results to CSV or PDF
-- 🚀 Cloud-native architecture (Google Cloud Run)
+- Business name generation with Google Gemini
+- Domain availability checks by WHOIS, with per-TLD response patterns
+- Google sign-in (OAuth) and server-side sessions in Redis
+- Background jobs through pg-boss on PostgreSQL
+- CSV and PDF export of results
 
 ## Architecture
 
@@ -36,16 +40,17 @@ AI-powered business name generator with domain availability checking.
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 20+ and [pnpm](https://pnpm.io) 9 (the repo pins `pnpm@9.14.2`)
 - PostgreSQL 16+
 - Redis 7+
-- Google Cloud account (for OAuth and Gemini API)
+- The `whois` command line tool on the machine that runs the worker (the worker image installs it)
+- A Google Cloud OAuth client and a Gemini API key
 
 ### Local Development
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/your-repo/ai-domain-finder.git
+git clone https://github.com/ellyseum/ai-domain-finder.git
 cd ai-domain-finder
 ```
 
@@ -75,6 +80,8 @@ The application will be available at:
 - API: http://localhost:8080
 
 ### Docker Development
+
+Docker Compose reads `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GEMINI_API_KEY` and the other variables from the shell or a root `.env`. The compose frontend is served on <http://localhost>, so set `FRONTEND_URL=http://localhost` there.
 
 ```bash
 # Start all services
@@ -106,18 +113,16 @@ make docker-down
 
 ### Setting up Google OAuth
 
-1. Go to [Google Cloud Console](https://console.cloud.google.com)
-2. Create a new project or select existing
-3. Enable the Google+ API
-4. Go to Credentials → Create Credentials → OAuth Client ID
-5. Configure consent screen
-6. Add authorized redirect URIs:
+1. Go to [Google Cloud Console](https://console.cloud.google.com) and select or create a project
+2. Go to Credentials -> Create Credentials -> OAuth Client ID
+3. Configure the consent screen
+4. Add authorized redirect URIs:
    - Development: `http://localhost:8080/auth/google/callback`
    - Production: `https://your-api-domain/auth/google/callback`
 
 ### Setting up Gemini API
 
-1. Go to [Google AI Studio](https://makersuite.google.com/app/apikey)
+1. Go to [Google AI Studio](https://aistudio.google.com/app/apikey)
 2. Create an API key
 3. Add to your `.env` file
 
@@ -221,6 +226,14 @@ ai-domain-finder/
 └── Makefile              # Build automation
 ```
 
-## License
+## Notes
 
-MIT License - see LICENSE file for details.
+- The Jest unit tests under `server/test/unit` only call their own mocks and do not pass ts-jest's type check as written. The integration tests need a running API, PostgreSQL and Redis. CI runs the server type check and the full build instead.
+- The GCP scripts under `deploy/gcp/` have not been run against a project. `cloudbuild.yaml` pushes to `gcr.io`, while the Makefile and `migrate.sh` use Artifact Registry, so pick one path before deploying. Reaching Cloud SQL from a workstation needs Google's Cloud SQL Auth Proxy, which is not vendored here.
+- `docs/` holds the TLD lists used to build the WHOIS patterns (`scripts/build-whois-patterns.js`); `docs/godaddy-domains.json` is a list of TLD names and URLs taken from GoDaddy's site.
+
+---
+
+This repository does not accept outside contributions; issues are welcome.
+
+Author: [Jocelyn Ellyse](https://github.com/ellyseum). Licensed under the MIT License; see [LICENSE](LICENSE).
