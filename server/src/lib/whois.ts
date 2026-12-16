@@ -1,8 +1,10 @@
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import { promisify } from 'util';
 import { logger } from './logger.js';
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
+
+const DOMAIN_PATTERN = /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
 
 type AvailabilityStatus = 'available' | 'taken' | 'unknown';
 
@@ -145,8 +147,11 @@ function extractTld(domain: string): string {
 }
 
 async function rawWhoisLookup(domain: string): Promise<string> {
+  if (!DOMAIN_PATTERN.test(domain)) {
+    throw new Error(`Invalid domain: ${domain}`);
+  }
   try {
-    const { stdout, stderr } = await execAsync(`whois ${domain}`, {
+    const { stdout, stderr } = await execFileAsync('whois', [domain], {
       timeout: 15000, // 15 second timeout
       maxBuffer: 1024 * 1024, // 1MB buffer
     });
