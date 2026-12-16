@@ -228,6 +228,7 @@ ai-domain-finder/
 
 ## Notes
 
+- The Jest unit tests under `server/test/unit` only call their own mocks and do not pass ts-jest's type check as written. The integration tests need a running API, PostgreSQL and Redis. CI runs the server type check and the full build instead.
 - The GCP scripts under `deploy/gcp/` have not been run against a project. `cloudbuild.yaml` pushes to `gcr.io`, while the Makefile and `migrate.sh` use Artifact Registry, so pick one path before deploying. Reaching Cloud SQL from a workstation needs Google's Cloud SQL Auth Proxy, which is not vendored here.
 - `docs/` holds the TLD lists used to build the WHOIS patterns (`scripts/build-whois-patterns.js`); `docs/godaddy-domains.json` is a list of TLD names and URLs taken from GoDaddy's site.
 

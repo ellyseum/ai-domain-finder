@@ -14,7 +14,7 @@
     "build": "pnpm --filter server build && pnpm --filter frontend build",
     "build:server": "pnpm --filter server build",
     "build:frontend": "pnpm --filter frontend build",
-    "test": "pnpm --filter server test:unit",
+    "test": "pnpm --filter server test",
     "test:integration": "pnpm --filter server test:integration",
     "lint": "pnpm --filter server lint && pnpm --filter frontend lint",
     "db:generate": "pnpm exec prisma generate --schema=prisma/schema.prisma",
