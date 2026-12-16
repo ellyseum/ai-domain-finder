@@ -80,7 +80,7 @@ steps:
       - '--set-secrets'
       - 'DATABASE_URL=DATABASE_URL:latest,REDIS_URL=REDIS_URL:latest,SESSION_SECRET=SESSION_SECRET:latest,GOOGLE_CLIENT_ID=GOOGLE_CLIENT_ID:latest,GOOGLE_CLIENT_SECRET=GOOGLE_CLIENT_SECRET:latest,GEMINI_API_KEY=GEMINI_API_KEY:latest,GOOGLE_CALLBACK_URL=GOOGLE_CALLBACK_URL:latest,FRONTEND_URL=FRONTEND_URL:latest'
       - '--vpc-connector'
-      - 'adf-connector'
+      - 'ai-domain-finder-connector'
       - '--min-instances'
       - '0'
       - '--max-instances'
@@ -92,7 +92,7 @@ steps:
       - '--timeout'
       - '300'
       - '--add-cloudsql-instances'
-      - '${PROJECT_ID}:${_REGION}:adf-db'
+      - '${PROJECT_ID}:${_REGION}:ai-domain-finder-db'
     waitFor: ['push-api']
     id: 'deploy-api'
 
@@ -115,7 +115,7 @@ steps:
       - '--set-secrets'
       - 'DATABASE_URL=DATABASE_URL:latest,REDIS_URL=REDIS_URL:latest,GEMINI_API_KEY=GEMINI_API_KEY:latest'
       - '--vpc-connector'
-      - 'adf-connector'
+      - 'ai-domain-finder-connector'
       - '--min-instances'
       - '1'
       - '--max-instances'
@@ -128,7 +128,7 @@ steps:
       - '3600'
       - '--no-cpu-throttling'
       - '--add-cloudsql-instances'
-      - '${PROJECT_ID}:${_REGION}:adf-db'
+      - '${PROJECT_ID}:${_REGION}:ai-domain-finder-db'
     waitFor: ['push-worker']
     id: 'deploy-worker'
 
