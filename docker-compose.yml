@@ -38,7 +38,7 @@ services:
       PORT: 8080
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/ai_domain_finder
       REDIS_URL: redis://redis:6379
-      SESSION_SECRET: ${SESSION_SECRET:-dev-session-secret-change-me}
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET (32+ characters)}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       GOOGLE_CALLBACK_URL: ${GOOGLE_CALLBACK_URL:-http://localhost:8080/auth/google/callback}
