@@ -1,7 +1,7 @@
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
 // Mock whois-json
-const mockWhois = jest.fn();
+const mockWhois = jest.fn<(...args: any[]) => any>();
 
 jest.mock('whois-json', () => ({
   default: mockWhois,

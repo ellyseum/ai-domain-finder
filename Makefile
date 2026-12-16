@@ -202,15 +202,15 @@ test-coverage: ## Run tests with coverage
 
 test-local: ## Run integration tests against local
 	@printf "$(BLUE)ℹ$(NC)  Running integration tests against local environment...\n"
-	@pnpm --filter server test -- --testPathPattern=integration
+	@pnpm --filter server test:integration
 
 test-docker: ## Run integration tests against Docker
 	@printf "$(BLUE)ℹ$(NC)  Running integration tests against Docker environment...\n"
-	@TEST_URL=http://localhost:8080 pnpm --filter server test -- --testPathPattern=integration
+	@TEST_URL=http://localhost:8080 pnpm --filter server test:integration
 
 test-gcp: ## Run integration tests against GCP
 	@printf "$(BLUE)ℹ$(NC)  Running integration tests against GCP environment...\n"
-	@TEST_URL=https://your-api-url pnpm --filter server test -- --testPathPattern=integration
+	@TEST_URL=https://your-api-url pnpm --filter server test:integration
 
 # ============================================================================
 # Logs

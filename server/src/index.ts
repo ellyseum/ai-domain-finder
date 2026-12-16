@@ -7,6 +7,7 @@ import { connectDatabase, prisma } from './lib/prisma.js';
 import { initializeQueue } from './lib/queue.js';
 import { logger } from './lib/logger.js';
 import { configurePassport } from './config/passport.js';
+import { resolveSessionSecret } from './config/sessionSecret.js';
 import passport from 'passport';
 import { generalLimiter } from './middleware/rateLimiter.js';
 import { requestIdMiddleware, errorHandler, notFoundHandler } from './middleware/requestId.js';
@@ -48,7 +49,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // Session configuration
 const sessionConfig: session.SessionOptions = {
-  secret: process.env.SESSION_SECRET || 'dev-secret-change-in-production',
+  secret: resolveSessionSecret(),
   resave: false,
   saveUninitialized: false,
   cookie: {

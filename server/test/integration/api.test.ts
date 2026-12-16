@@ -6,7 +6,7 @@ describe('API Integration Tests', () => {
   describe('Health Check', () => {
     it('should return healthy status', async () => {
       const response = await fetch(`${API_URL}/health`);
-      const data = await response.json();
+      const data = (await response.json()) as any;
 
       expect(response.status).toBe(200);
       expect(data.status).toBe('healthy');
@@ -19,7 +19,7 @@ describe('API Integration Tests', () => {
       const response = await fetch(`${API_URL}/auth/status`, {
         credentials: 'include',
       });
-      const data = await response.json();
+      const data = (await response.json()) as any;
 
       expect(response.status).toBe(200);
       expect(data.authenticated).toBe(false);
@@ -74,7 +74,7 @@ describe('API Integration Tests', () => {
   describe('Error Handling', () => {
     it('should return 404 for unknown routes', async () => {
       const response = await fetch(`${API_URL}/api/unknown-route`);
-      const data = await response.json();
+      const data = (await response.json()) as any;
 
       expect(response.status).toBe(404);
       expect(data.error).toBe('Not Found');
@@ -82,7 +82,7 @@ describe('API Integration Tests', () => {
 
     it('should include requestId in error responses', async () => {
       const response = await fetch(`${API_URL}/api/unknown-route`);
-      const data = await response.json();
+      const data = (await response.json()) as any;
 
       expect(data.requestId).toBeDefined();
     });

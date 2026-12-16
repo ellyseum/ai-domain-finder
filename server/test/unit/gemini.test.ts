@@ -1,11 +1,11 @@
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
 // Mock the Gemini API
-const mockGenerateContent = jest.fn();
+const mockGenerateContent = jest.fn<(...args: any[]) => any>();
 
 jest.mock('@google/generative-ai', () => ({
-  GoogleGenerativeAI: jest.fn().mockImplementation(() => ({
-    getGenerativeModel: jest.fn().mockReturnValue({
+  GoogleGenerativeAI: jest.fn<(...args: any[]) => any>().mockImplementation(() => ({
+    getGenerativeModel: jest.fn<(...args: any[]) => any>().mockReturnValue({
       generateContent: mockGenerateContent,
     }),
   })),

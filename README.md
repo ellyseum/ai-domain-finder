@@ -81,7 +81,7 @@ The application will be available at:
 
 ### Docker Development
 
-Docker Compose reads `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GEMINI_API_KEY` and the other variables from the shell or a root `.env`. The compose frontend is served on <http://localhost>, so set `FRONTEND_URL=http://localhost` there.
+Docker Compose runs the API with `NODE_ENV=production` and requires `SESSION_SECRET` (for example `export SESSION_SECRET=$(openssl rand -base64 48)`). It reads `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GEMINI_API_KEY` and the other variables from the shell or a root `.env`. The compose frontend is served on <http://localhost>, so set `FRONTEND_URL=http://localhost` there.
 
 ```bash
 # Start all services
@@ -102,7 +102,7 @@ make docker-down
 |----------|-------------|----------|
 | `DATABASE_URL` | PostgreSQL connection string | Yes |
 | `REDIS_URL` | Redis connection string | Yes |
-| `SESSION_SECRET` | Session encryption secret (32+ chars) | Yes |
+| `SESSION_SECRET` | Session encryption secret (32+ chars). The API refuses to start with `NODE_ENV=production` when it is unset; otherwise it falls back to an insecure development default | Yes in production |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID | Yes |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret | Yes |
 | `GOOGLE_CALLBACK_URL` | OAuth callback URL | Yes |
@@ -163,13 +163,13 @@ make deploy-frontend # Deploy frontend
 ## Testing
 
 ```bash
-# Run all tests
+# Unit tests (mocked; no database or network needed)
 make test
 
-# Run with coverage
+# Unit tests with coverage
 make test-coverage
 
-# Run integration tests
+# Integration tests: they call a running API, which needs PostgreSQL and Redis
 make test-local    # Against local
 make test-docker   # Against Docker
 make test-gcp      # Against GCP
@@ -228,7 +228,7 @@ ai-domain-finder/
 
 ## Notes
 
-- The Jest unit tests under `server/test/unit` only call their own mocks and do not pass ts-jest's type check as written. The integration tests need a running API, PostgreSQL and Redis. CI runs the server type check and the full build instead.
+- `make test` runs the Jest unit tests under `server/test/unit` (`pnpm test`); they mock Prisma, Gemini and `whois`. The integration tests need a running API, PostgreSQL and Redis and are not run in CI. CI runs the server type check, the build and the unit tests.
 - The GCP scripts under `deploy/gcp/` have not been run against a project. `cloudbuild.yaml` pushes to `gcr.io`, while the Makefile and `migrate.sh` use Artifact Registry, so pick one path before deploying. Reaching Cloud SQL from a workstation needs Google's Cloud SQL Auth Proxy, which is not vendored here.
 - `docs/` holds the TLD lists used to build the WHOIS patterns (`scripts/build-whois-patterns.js`); `docs/godaddy-domains.json` is a list of TLD names and URLs taken from GoDaddy's site.
 
