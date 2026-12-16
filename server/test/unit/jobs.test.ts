@@ -3,31 +3,31 @@ import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 // Mock Prisma
 const mockPrisma = {
   job: {
-    create: jest.fn(),
-    findMany: jest.fn(),
-    findFirst: jest.fn(),
-    findUnique: jest.fn(),
-    update: jest.fn(),
-    delete: jest.fn(),
-    count: jest.fn(),
+    create: jest.fn<(...args: any[]) => any>(),
+    findMany: jest.fn<(...args: any[]) => any>(),
+    findFirst: jest.fn<(...args: any[]) => any>(),
+    findUnique: jest.fn<(...args: any[]) => any>(),
+    update: jest.fn<(...args: any[]) => any>(),
+    delete: jest.fn<(...args: any[]) => any>(),
+    count: jest.fn<(...args: any[]) => any>(),
   },
   nameSuggestion: {
-    create: jest.fn(),
-    findMany: jest.fn(),
+    create: jest.fn<(...args: any[]) => any>(),
+    findMany: jest.fn<(...args: any[]) => any>(),
   },
   user: {
-    findUnique: jest.fn(),
-    create: jest.fn(),
-    update: jest.fn(),
+    findUnique: jest.fn<(...args: any[]) => any>(),
+    create: jest.fn<(...args: any[]) => any>(),
+    update: jest.fn<(...args: any[]) => any>(),
   },
-  $connect: jest.fn(),
-  $disconnect: jest.fn(),
+  $connect: jest.fn<(...args: any[]) => any>(),
+  $disconnect: jest.fn<(...args: any[]) => any>(),
 };
 
 jest.mock('../../src/lib/prisma.js', () => ({
   prisma: mockPrisma,
-  connectDatabase: jest.fn(),
-  disconnectDatabase: jest.fn(),
+  connectDatabase: jest.fn<(...args: any[]) => any>(),
+  disconnectDatabase: jest.fn<(...args: any[]) => any>(),
 }));
 
 describe('Jobs Service', () => {
